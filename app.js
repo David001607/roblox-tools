@@ -6,6 +6,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const RESULT_FLASH_MS = 480;
   const TOAST_DURATION_MS = 1800;
   const GITHUB_REPO_URL = "https://github.com/TU_USUARIO/roblox-tools/issues/new";
+  const HISTORY_STORAGE_KEY = "roblox-tools-history-v1";
+  const LAUNCH_CHECKLIST_STORAGE_KEY = "roblox-tools-launch-checklist-v1";
   const INSTALL_STATUS_MESSAGES = {
     ready: "Instalacion disponible en este navegador.",
     installed: "La aplicacion ya esta instalada o en modo standalone.",
@@ -64,6 +66,8 @@ document.addEventListener("DOMContentLoaded", () => {
     gameEstimatorPlayersInput: getElement("gameEstimatorPlayersInput", false),
     gameEstimatorMonetizationInput: getElement("gameEstimatorMonetizationInput", false),
     monetizationTypeInput: getElement("monetizationTypeInput", false),
+    gamePassGeneratorTypeInput: getElement("gamePassGeneratorTypeInput", false),
+    thumbnailThemeInput: getElement("thumbnailThemeInput", false),
     feedbackTypeInput: getElement("feedbackTypeInput", false),
     feedbackTitleInput: getElement("feedbackTitleInput", false),
     feedbackDescriptionInput: getElement("feedbackDescriptionInput", false),
@@ -87,6 +91,10 @@ document.addEventListener("DOMContentLoaded", () => {
     gameEstimatorResult: getElement("gameEstimatorResult", false),
     monetizationIdeasResult: getElement("monetizationIdeasResult", false),
     publicationChecklistResult: getElement("publicationChecklistResult", false),
+    gamePassGeneratorResult: getElement("gamePassGeneratorResult", false),
+    thumbnailTitlesResult: getElement("thumbnailTitlesResult", false),
+    launchChecklistInteractive: getElement("launchChecklistInteractive", false),
+    localHistoryResult: getElement("localHistoryResult", false),
     feedbackReportResult: getElement("feedbackReportResult", false),
     codexPromptResult: getElement("codexPromptResult"),
     aiNameStatus: getElement("aiNameStatus"),
@@ -95,6 +103,10 @@ document.addEventListener("DOMContentLoaded", () => {
     gameEstimatorStatus: getElement("gameEstimatorStatus", false),
     monetizationIdeasStatus: getElement("monetizationIdeasStatus", false),
     publicationChecklistStatus: getElement("publicationChecklistStatus", false),
+    gamePassGeneratorStatus: getElement("gamePassGeneratorStatus", false),
+    thumbnailTitlesStatus: getElement("thumbnailTitlesStatus", false),
+    launchChecklistStatus: getElement("launchChecklistStatus", false),
+    historyStatus: getElement("historyStatus", false),
     feedbackReportStatus: getElement("feedbackReportStatus", false),
     codexPromptStatus: getElement("codexPromptStatus"),
     toast: getElement("toast", false),
@@ -106,7 +118,10 @@ document.addEventListener("DOMContentLoaded", () => {
     generateGameEstimatorButton: getElement("generateGameEstimatorButton", false),
     generateMonetizationIdeasButton: getElement("generateMonetizationIdeasButton", false),
     generatePublicationChecklistButton: getElement("generatePublicationChecklistButton", false),
+    generateGamePassIdeasButton: getElement("generateGamePassIdeasButton", false),
+    generateThumbnailTitlesButton: getElement("generateThumbnailTitlesButton", false),
     generateFeedbackReportButton: getElement("generateFeedbackReportButton", false),
+    clearLocalHistoryButton: getElement("clearLocalHistoryButton", false),
     openGithubIssueButton: getElement("openGithubIssueButton", false),
     generateCodexPromptButton: getElement("generateCodexPromptButton"),
     generateNameButton: getElement("generateNameButton"),
@@ -115,6 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let toastTimeoutId = 0;
   let deferredInstallPrompt = null;
+  let isBootstrapping = true;
 
   const namePrefixes = [
     "Sky", "Shadow", "Neon", "Turbo", "Block", "Lunar", "Pixel", "Titan", "Echo", "Solar",
@@ -189,6 +205,30 @@ document.addEventListener("DOMContentLoaded", () => {
     "Monetizacion equilibrada sin bloquear progreso base.",
     "Optimizacion movil revisada en controles y UI.",
     "Pruebas finales de rendimiento, errores y onboarding."
+  ];
+
+  const gamePassNamePatterns = [
+    "VIP {theme}",
+    "Mega Pack {theme}",
+    "Boost {theme}",
+    "{theme} Plus",
+    "Starter Pack {theme}",
+    "Elite {theme}",
+    "{theme} Pro",
+    "Ultra {theme}"
+  ];
+
+  const thumbnailTitlePatterns = [
+    "{theme} INSANO",
+    "NO LO ESPERABA",
+    "EL MEJOR {theme}",
+    "CASI IMPOSIBLE",
+    "ROBLOX {theme} TOP",
+    "NUEVO {theme} EPICO",
+    "LO CONSEGUI",
+    "MUY ROTO",
+    "SECRETO DE {theme}",
+    "ASI SE GANA"
   ];
 
   function formatEuro(value) {
@@ -269,6 +309,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function normalizeTheme(value, fallback = "aventura") {
     return value && value.trim() ? value.trim() : fallback;
+  }
+
+  function canUseLocalStorage() {
+    try {
+      const testKey = "__roblox_tools_test__";
+      window.localStorage.setItem(testKey, "1");
+      window.localStorage.removeItem(testKey);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function readStoredJson(key, fallback) {
+    if (!canUseLocalStorage()) {
+      return fallback;
+    }
+
+    try {
+      const rawValue = window.localStorage.getItem(key);
+      return rawValue ? JSON.parse(rawValue) : fallback;
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  function writeStoredJson(key, value) {
+    if (!canUseLocalStorage()) {
+      return false;
+    }
+
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (error) {
+      return false;
+    }
   }
 
   function getResultBox(element) {
@@ -662,6 +739,119 @@ document.addEventListener("DOMContentLoaded", () => {
     return shuffle(publicationChecklistItems);
   }
 
+  function generateGamePassIdeasData(gameType) {
+    const normalizedType = normalizeTheme(gameType, "aventura");
+    const priceOptions = [49, 79, 99, 149, 199, 249, 299, 399];
+    const advantages = [
+      "bonus ligero de monedas",
+      "acceso a zona exclusiva",
+      "slot extra de inventario",
+      "cofre diario adicional",
+      "efecto visual premium",
+      "mascota cosmetica",
+      "teletransporte rapido",
+      "pase VIP con recompensas suaves"
+    ];
+    const balanceLabels = [
+      "Equilibrado",
+      "Equilibrado",
+      "Equilibrado",
+      "Puede rozar pay to win si se exagera"
+    ];
+
+    return gamePassNamePatterns.slice(0, 8).map((pattern, index) => ({
+      name: pattern.replace("{theme}", capitalizeWords(normalizedType)),
+      price: priceOptions[index],
+      advantage: advantages[index],
+      balance: balanceLabels[index % balanceLabels.length]
+    }));
+  }
+
+  function generateThumbnailTitles(theme) {
+    const normalizedTheme = normalizeTheme(theme, "roblox").toUpperCase();
+    return thumbnailTitlePatterns.slice(0, 10).map((pattern) => pattern.replace("{theme}", normalizedTheme));
+  }
+
+  function buildLaunchChecklistText() {
+    if (!elements.launchChecklistInteractive) {
+      return "";
+    }
+
+    const items = [...elements.launchChecklistInteractive.querySelectorAll("[data-launch-check]")];
+    return items
+      .map((input) => {
+        const label = input.parentElement ? input.parentElement.textContent.trim() : "Tarea";
+        return `${input.checked ? "[x]" : "[ ]"} ${label}`;
+      })
+      .join("\n");
+  }
+
+  function saveHistoryEntry(label, text) {
+    if (isBootstrapping || !text.trim()) {
+      return;
+    }
+
+    const currentHistory = readStoredJson(HISTORY_STORAGE_KEY, []);
+    const nextHistory = [
+      {
+        label,
+        text,
+        createdAt: new Date().toISOString()
+      },
+      ...currentHistory
+    ].slice(0, 10);
+
+    if (writeStoredJson(HISTORY_STORAGE_KEY, nextHistory)) {
+      renderLocalHistory(nextHistory);
+    }
+  }
+
+  function renderLocalHistory(historyItems = readStoredJson(HISTORY_STORAGE_KEY, [])) {
+    if (!elements.localHistoryResult) {
+      return;
+    }
+
+    if (!historyItems.length) {
+      elements.localHistoryResult.innerHTML = "";
+      updateEmptyState(elements.localHistoryResult, "✨ Tus ultimos 10 resultados generados apareceran aqui.");
+      return;
+    }
+
+    elements.localHistoryResult.innerHTML = historyItems
+      .map((item) => `<li><strong>${escapeHtml(item.label)}:</strong> ${escapeHtml(item.text)}</li>`)
+      .join("");
+    refreshResult(elements.localHistoryResult, "✨ Tus ultimos 10 resultados generados apareceran aqui.");
+  }
+
+  function saveLaunchChecklistState() {
+    if (!elements.launchChecklistInteractive) {
+      return;
+    }
+
+    const checklistState = [...elements.launchChecklistInteractive.querySelectorAll("[data-launch-check]")]
+      .reduce((accumulator, input) => {
+        accumulator[input.dataset.launchCheck] = input.checked;
+        return accumulator;
+      }, {});
+
+    if (writeStoredJson(LAUNCH_CHECKLIST_STORAGE_KEY, checklistState)) {
+      setStatus(elements.launchChecklistStatus, "Checklist guardado localmente.", "success");
+    } else {
+      setStatus(elements.launchChecklistStatus, "No se pudo guardar localmente.", "error");
+    }
+  }
+
+  function loadLaunchChecklistState() {
+    if (!elements.launchChecklistInteractive) {
+      return;
+    }
+
+    const checklistState = readStoredJson(LAUNCH_CHECKLIST_STORAGE_KEY, {});
+    [...elements.launchChecklistInteractive.querySelectorAll("[data-launch-check]")].forEach((input) => {
+      input.checked = Boolean(checklistState[input.dataset.launchCheck]);
+    });
+  }
+
   function generateFeedbackReportData() {
     const type = elements.feedbackTypeInput ? elements.feedbackTypeInput.value || "Bug" : "Bug";
     const title = elements.feedbackTitleInput && elements.feedbackTitleInput.value.trim()
@@ -708,6 +898,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((name) => `<li>${escapeHtml(name)}</li>`)
       .join("");
     refreshResult(elements.aiNamesResult, "✨ Genera una tanda de nombres para ver ideas aqui.");
+    saveHistoryEntry("Nombres de Juegos", extractTextForCopy(elements.aiNamesResult));
   }
 
   function renderAiDescription(data) {
@@ -723,6 +914,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <p><strong>Emojis:</strong> ${escapeHtml(data.emojis)}</p>
     `;
     refreshResult(elements.aiDescriptionResult, "✨ La descripcion aparecera aqui cuando la generes.");
+    saveHistoryEntry("Descripciones Utiles", extractTextForCopy(elements.aiDescriptionResult));
   }
 
   function renderIdeaAi(data) {
@@ -739,6 +931,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <p><strong>Dificultad de desarrollo:</strong> ${escapeHtml(data.developmentDifficulty)}</p>
     `;
     refreshResult(elements.ideaAiResult, "✨ Tu concepto de juego aparecera aqui.");
+    saveHistoryEntry("Ideas de Juegos", extractTextForCopy(elements.ideaAiResult));
   }
 
   function renderCodexPrompt(data) {
@@ -757,6 +950,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <ol>${data.developmentOrder.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
     `;
     refreshResult(elements.codexPromptResult, "✨ El plan tecnico aparecera aqui cuando lo generes.");
+    saveHistoryEntry("Prompt para Codex", extractTextForCopy(elements.codexPromptResult));
   }
 
   function renderGameEstimator(data) {
@@ -771,6 +965,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <p><strong>Recomendacion:</strong> ${escapeHtml(data.recommendation)}</p>
     `;
     refreshResult(elements.gameEstimatorResult, "✨ La estimacion aparecera aqui cuando la generes.");
+    saveHistoryEntry("Estimador de Juego", extractTextForCopy(elements.gameEstimatorResult));
   }
 
   function renderMonetizationIdeas(data) {
@@ -789,6 +984,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <ul>${data.revenueIdeas.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
     `;
     refreshResult(elements.monetizationIdeasResult, "✨ Las ideas de monetizacion apareceran aqui.");
+    saveHistoryEntry("Ideas de Monetizacion", extractTextForCopy(elements.monetizationIdeasResult));
   }
 
   function renderPublicationChecklist(items) {
@@ -800,6 +996,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((item) => `<li>${escapeHtml(item)}</li>`)
       .join("");
     refreshResult(elements.publicationChecklistResult, "✨ El checklist aparecera aqui cuando lo generes.");
+    saveHistoryEntry("Checklist de Publicacion", extractTextForCopy(elements.publicationChecklistResult));
   }
 
   function renderFeedbackReport(data) {
@@ -816,6 +1013,38 @@ document.addEventListener("DOMContentLoaded", () => {
       <p>${escapeHtml(data.description).replaceAll("\n", "<br>")}</p>
     `;
     refreshResult(elements.feedbackReportResult, "✨ El reporte aparecera aqui cuando lo generes.");
+    saveHistoryEntry("Feedback y Bugs", extractTextForCopy(elements.feedbackReportResult));
+  }
+
+  function renderGamePassIdeas(items) {
+    if (!elements.gamePassGeneratorResult) {
+      return;
+    }
+
+    elements.gamePassGeneratorResult.innerHTML = `
+      <ol>${items.map((item) => `
+        <li>
+          <strong>${escapeHtml(item.name)}</strong><br>
+          Precio: ${escapeHtml(String(item.price))} Robux<br>
+          Ventaja: ${escapeHtml(item.advantage)}<br>
+          Balance: ${escapeHtml(item.balance)}
+        </li>
+      `).join("")}</ol>
+    `;
+    refreshResult(elements.gamePassGeneratorResult, "✨ Las ideas de Game Pass apareceran aqui.");
+    saveHistoryEntry("Game Passes", extractTextForCopy(elements.gamePassGeneratorResult));
+  }
+
+  function renderThumbnailTitles(items) {
+    if (!elements.thumbnailTitlesResult) {
+      return;
+    }
+
+    elements.thumbnailTitlesResult.innerHTML = items
+      .map((item) => `<li>${escapeHtml(item)}</li>`)
+      .join("");
+    refreshResult(elements.thumbnailTitlesResult, "✨ Los titulos para miniaturas apareceran aqui.");
+    saveHistoryEntry("Titulos de Thumbnail", extractTextForCopy(elements.thumbnailTitlesResult));
   }
 
   function generateGameName() {
@@ -827,6 +1056,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const generatedName = buildGeneratedName(theme);
     elements.gameNameResult.textContent = generatedName;
     refreshResult(elements.gameNameResult, "✨ El nombre generado aparecera aqui.");
+    saveHistoryEntry("Nombre Rapido", generatedName);
 
     if (elements.aiGameNameInput && !elements.aiGameNameInput.value.trim()) {
       elements.aiGameNameInput.value = generatedName;
@@ -852,6 +1082,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const generated = generateDescriptionData(gameIdea, theme);
     elements.descriptionResult.textContent = generated.shortDescription;
     refreshResult(elements.descriptionResult, "✨ La descripcion rapida aparecera aqui.");
+    saveHistoryEntry("Descripcion Rapida", generated.shortDescription);
 
     if (elements.aiGameNameInput && !elements.aiGameNameInput.value.trim()) {
       elements.aiGameNameInput.value = gameIdea;
@@ -983,6 +1214,30 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+  async function generateGamePassIdeas() {
+    const gameType = elements.gamePassGeneratorTypeInput ? elements.gamePassGeneratorTypeInput.value : "";
+
+    await runGenerator(
+      elements.generateGamePassIdeasButton,
+      elements.gamePassGeneratorStatus,
+      "Game Passes generados correctamente.",
+      () => generateGamePassIdeasData(gameType),
+      renderGamePassIdeas
+    );
+  }
+
+  async function generateThumbnailTitlesResult() {
+    const theme = elements.thumbnailThemeInput ? elements.thumbnailThemeInput.value : "";
+
+    await runGenerator(
+      elements.generateThumbnailTitlesButton,
+      elements.thumbnailTitlesStatus,
+      "Titulos para thumbnails generados correctamente.",
+      () => generateThumbnailTitles(theme),
+      renderThumbnailTitles
+    );
+  }
+
   async function generateFeedbackReport() {
     await runGenerator(
       elements.generateFeedbackReportButton,
@@ -991,6 +1246,17 @@ document.addEventListener("DOMContentLoaded", () => {
       () => generateFeedbackReportData(),
       renderFeedbackReport
     );
+  }
+
+  function clearLocalHistory() {
+    if (writeStoredJson(HISTORY_STORAGE_KEY, [])) {
+      renderLocalHistory([]);
+      setStatus(elements.historyStatus, "Historial local borrado correctamente.", "success");
+      showToast("Historial local borrado");
+      return;
+    }
+
+    setStatus(elements.historyStatus, "No se pudo borrar el historial local.", "error");
   }
 
   function openGithubIssue() {
@@ -1101,7 +1367,10 @@ document.addEventListener("DOMContentLoaded", () => {
     addSafeListener(elements.generateGameEstimatorButton, "click", generateGameEstimator, "#generateGameEstimatorButton");
     addSafeListener(elements.generateMonetizationIdeasButton, "click", generateMonetizationIdeas, "#generateMonetizationIdeasButton");
     addSafeListener(elements.generatePublicationChecklistButton, "click", generatePublicationChecklistResult, "#generatePublicationChecklistButton");
+    addSafeListener(elements.generateGamePassIdeasButton, "click", generateGamePassIdeas, "#generateGamePassIdeasButton");
+    addSafeListener(elements.generateThumbnailTitlesButton, "click", generateThumbnailTitlesResult, "#generateThumbnailTitlesButton");
     addSafeListener(elements.generateFeedbackReportButton, "click", generateFeedbackReport, "#generateFeedbackReportButton");
+    addSafeListener(elements.clearLocalHistoryButton, "click", clearLocalHistory, "#clearLocalHistoryButton");
     addSafeListener(elements.openGithubIssueButton, "click", openGithubIssue, "#openGithubIssueButton");
     addSafeListener(elements.generateCodexPromptButton, "click", generateCodexPrompt, "#generateCodexPromptButton");
     addSafeListener(elements.installAppButton, "click", async () => {
@@ -1131,6 +1400,10 @@ document.addEventListener("DOMContentLoaded", () => {
         copyTextFromElement(button.dataset.copyTarget, button);
       }, `[data-copy-target="${button.dataset.copyTarget}"]`);
     });
+
+    document.querySelectorAll("[data-launch-check]").forEach((input) => {
+      addSafeListener(input, "change", saveLaunchChecklistState, `[data-launch-check="${input.dataset.launchCheck}"]`);
+    });
   }
 
   function initializeResultStates() {
@@ -1151,6 +1424,9 @@ document.addEventListener("DOMContentLoaded", () => {
       [elements.gameEstimatorResult, "✨ La estimacion aparecera aqui cuando la generes."],
       [elements.monetizationIdeasResult, "✨ Las ideas de monetizacion apareceran aqui."],
       [elements.publicationChecklistResult, "✨ El checklist aparecera aqui cuando lo generes."],
+      [elements.gamePassGeneratorResult, "✨ Las ideas de Game Pass apareceran aqui."],
+      [elements.thumbnailTitlesResult, "✨ Los titulos para miniaturas apareceran aqui."],
+      [elements.localHistoryResult, "✨ Tus ultimos 10 resultados generados apareceran aqui."],
       [elements.feedbackReportResult, "✨ El reporte aparecera aqui cuando lo generes."],
       [elements.codexPromptResult, "✨ El plan tecnico aparecera aqui cuando lo generes."]
     ];
@@ -1179,9 +1455,21 @@ document.addEventListener("DOMContentLoaded", () => {
     renderGameEstimator(generateGameEstimatorData("simulador", 12, "gamepasses VIP y boosts"));
     renderMonetizationIdeas(generateMonetizationIdeasData("roleplay"));
     renderPublicationChecklist(generatePublicationChecklist());
+    renderGamePassIdeas(generateGamePassIdeasData("simulador"));
+    renderThumbnailTitles(generateThumbnailTitles("terror"));
     renderFeedbackReport(generateFeedbackReportData());
     renderCodexPrompt(generateCodexData("juego de supervivencia cooperativa con crafting, base compartida y progresion por zonas"));
+    loadLaunchChecklistState();
+    renderLocalHistory();
+    if (canUseLocalStorage()) {
+      setStatus(elements.launchChecklistStatus, "Checklist local listo para guardarse.", "success");
+      setStatus(elements.historyStatus, "Historial local disponible.", "success");
+    } else {
+      setStatus(elements.launchChecklistStatus, "El almacenamiento local no esta disponible en este navegador.", "error");
+      setStatus(elements.historyStatus, "El historial local no esta disponible en este navegador.", "error");
+    }
     registerEvents();
+    isBootstrapping = false;
     console.log("Roblox Tools iniciado correctamente");
   }
 

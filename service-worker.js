@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v6";
+const CACHE_VERSION = "v7";
 const STATIC_CACHE = `roblox-tools-static-${CACHE_VERSION}`;
 const APP_SHELL = [
   "./",

@@ -598,6 +598,23 @@ main {
   line-height: 1.6;
 }
 
+.checklist-interactive {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  line-height: 1.5;
+}
+
+.check-item input {
+  width: 1rem;
+  height: 1rem;
+}
+
 .status-message {
   min-height: 1.4rem;
   padding: 0.15rem 0;
