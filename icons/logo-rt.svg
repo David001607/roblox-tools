@@ -1,0 +1,12 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)"/>
+  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="27.25" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5"/>
+  <text x="36" y="82" fill="#041019" font-family="Arial Black, Trebuchet MS, sans-serif" font-size="60" font-weight="900">R</text>
+  <text x="68" y="82" fill="#041019" font-family="Arial Black, Trebuchet MS, sans-serif" font-size="60" font-weight="900">T</text>
+  <defs>
+    <linearGradient id="bg" x1="20" y1="18" x2="107" y2="113" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00D4FF"/>
+      <stop offset="1" stop-color="#22FFA2"/>
+    </linearGradient>
+  </defs>
+</svg>

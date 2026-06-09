@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roblox Tools v1.0 | Calculadoras y generadores offline para creadores</title>
+  <meta name="application-name" content="Roblox Tools">
+  <meta name="theme-color" content="#07111f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Roblox Tools">
+  <meta
+    name="description"
+    content="Roblox Tools v1.0: calculadoras de Robux, centro de creación, prompts y generadores offline para creadores de Roblox."
+  >
+  <meta property="og:title" content="Roblox Tools v1.0">
+  <meta property="og:description" content="Calculadoras, generadores y herramientas offline para planificar y publicar juegos de Roblox.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/favicon.svg" sizes="any" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background-glow background-glow-left"></div>
+  <div class="background-glow background-glow-right"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#inicio">
+      <span class="brand-mark">
+        <span class="brand-initials" aria-hidden="true">
+          <span class="brand-initial brand-initial-r">R</span>
+          <span class="brand-initial brand-initial-t">T</span>
+        </span>
+      </span>
+      <span class="brand-meta">
+        <span class="brand-text">Roblox Tools</span>
+        <span class="brand-version">v1.0</span>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="#calculadoras">Calculadoras</a>
+      <a href="#generadores-ia">Inteligentes</a>
+      <a href="#ideas-ia">Ideas</a>
+      <a href="#centro-creacion">Creación</a>
+      <a href="#prompt-codex">Prompt Codex</a>
+      <a href="#generadores">Rápidos</a>
+      <a href="#feedback-bugs">Feedback</a>
+      <a href="#configuracion">Offline</a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">🎮 Toolkit para jugadores y creadores</p>
+        <h1>Utilidades rápidas para tu universo de Roblox</h1>
+        <p class="hero-text">
+          Convierte Robux, calcula comisiones y genera ideas, nombres y prompts útiles
+          directamente en tu navegador sin depender de APIs ni instalaciones.
+        </p>
+        <p class="hero-text">Funciona sin instalar nada.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#generadores-ia">✨ Probar generadores</a>
+          <a class="button button-secondary" href="#calculadoras">💸 Ver calculadoras</a>
+          <button id="installAppButton" class="button button-install" type="button">📲 Instalable desde el navegador</button>
+        </div>
+        <p id="installStatus" class="install-status" aria-live="polite"></p>
+      </div>
+      <div class="hero-panel">
+        <div class="hero-panel-header">
+          <p class="section-kicker">Resumen rápido</p>
+          <h2>Todo listo para usar</h2>
+          <p class="hero-text">
+            Herramientas locales para calcular, generar ideas y preparar prompts sin depender de servicios externos.
+          </p>
+        </div>
+        <div class="hero-stat-grid">
+          <div class="hero-stat">
+            <span class="hero-stat-label">Herramientas disponibles</span>
+            <strong>6+</strong>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-label">Modo</span>
+            <strong>100% offline</strong>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-label">Instalación</span>
+            <strong>PWA disponible</strong>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-label">Infraestructura</span>
+            <strong>Sin APIs externas</strong>
+          </div>
+        </div>
+        <div class="hero-preview" aria-label="Vista previa de tipos de herramientas">
+          <span class="hero-preview-chip">Calculadoras</span>
+          <span class="hero-preview-chip">Generadores</span>
+          <span class="hero-preview-chip">Ideas</span>
+          <span class="hero-preview-chip">Prompts Codex</span>
+        </div>
+        <a class="button button-secondary hero-panel-button" href="#calculadoras">🧰 Ver herramientas</a>
+      </div>
+    </section>
+
+    <section id="calculadoras" class="section">
+      <div class="section-heading">
+        <p class="section-kicker">Calculadoras</p>
+        <h2>Números rápidos para Robux y ventas</h2>
+      </div>
+
+      <div class="card-grid">
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>💶 Robux a euros</h3>
+            <span class="pill">Aproximado</span>
+          </div>
+          <p class="card-description">
+            Estimación basada en un cambio simple de referencia.
+          </p>
+          <label class="input-group">
+            <span>Robux</span>
+            <input id="robuxInput" type="number" min="0" placeholder="Ej. 800">
+          </label>
+          <div class="result-box">
+            <p class="result-label">Resultado</p>
+            <strong id="robuxToEurResult">0,00 €</strong>
+          </div>
+          <button class="button button-copy" data-copy-target="robuxToEurResult">📋 Copiar resultado</button>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>🪙 Euros a Robux</h3>
+            <span class="pill">Aproximado</span>
+          </div>
+          <p class="card-description">
+            Convierte un presupuesto estimado en Robux.
+          </p>
+          <label class="input-group">
+            <span>Euros</span>
+            <input id="eurInput" type="number" min="0" step="0.01" placeholder="Ej. 10">
+          </label>
+          <div class="result-box">
+            <p class="result-label">Resultado</p>
+            <strong id="eurToRobuxResult">0 Robux</strong>
+          </div>
+          <button class="button button-copy" data-copy-target="eurToRobuxResult">📋 Copiar resultado</button>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>📉 Comisión de Roblox</h3>
+            <span class="pill">-30%</span>
+          </div>
+          <p class="card-description">
+            Calcula lo que recibe el creador tras la comisión estándar.
+          </p>
+          <label class="input-group">
+            <span>Precio del Game Pass</span>
+            <input id="gamePassInput" type="number" min="0" placeholder="Ej. 100">
+          </label>
+          <div class="result-box">
+            <p class="result-label">Ganancia del creador</p>
+            <strong id="commissionResult">0 Robux</strong>
+          </div>
+          <button class="button button-copy" data-copy-target="commissionResult">📋 Copiar resultado</button>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>💵 DevEx</h3>
+            <span class="pill">USD</span>
+          </div>
+          <p class="card-description">
+            Conversión estimada con la tasa base de Developer Exchange.
+          </p>
+          <label class="input-group">
+            <span>Robux a retirar</span>
+            <input id="devexRobuxInput" type="number" min="0" placeholder="Ej. 100000">
+          </label>
+          <div class="result-box">
+            <p class="result-label">Robux a USD</p>
+            <strong id="devexUsdResult">$0.00</strong>
+          </div>
+          <label class="input-group">
+            <span>USD objetivo</span>
+            <input id="devexUsdInput" type="number" min="0" step="0.01" placeholder="Ej. 350">
+          </label>
+          <div class="result-box">
+            <p class="result-label">USD a Robux</p>
+            <strong id="devexRobuxResult">0 Robux</strong>
+          </div>
+          <button class="button button-copy" data-copy-target="devexSummaryResult">📋 Copiar resultado</button>
+          <div id="devexSummaryResult" hidden></div>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>📦 Ganancias por ventas</h3>
+            <span class="pill">Total</span>
+          </div>
+          <p class="card-description">
+            Estima la ganancia neta total tras aplicar la comisión de Roblox.
+          </p>
+          <label class="input-group">
+            <span>Número de ventas</span>
+            <input id="salesCountInput" type="number" min="0" placeholder="Ej. 25">
+          </label>
+          <label class="input-group">
+            <span>Precio del Game Pass</span>
+            <input id="salesPriceInput" type="number" min="0" placeholder="Ej. 100">
+          </label>
+          <label class="input-group">
+            <span>Comisión Roblox (%)</span>
+            <input id="salesCommissionInput" type="number" min="0" max="100" step="0.01" value="30">
+          </label>
+          <div class="result-box">
+            <p class="result-label">Ganancia total</p>
+            <strong id="salesEarningsResult">0 Robux</strong>
+          </div>
+          <button class="button button-copy" data-copy-target="salesEarningsResult">📋 Copiar resultado</button>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>👑 Premium Payouts</h3>
+            <span class="pill">Básico</span>
+          </div>
+          <p class="card-description">
+            Cálculo simple según jugadores Premium, tiempo medio y payout por hora.
+          </p>
+          <label class="input-group">
+            <span>Jugadores Premium</span>
+            <input id="premiumPlayersInput" type="number" min="0" placeholder="Ej. 40">
+          </label>
+          <label class="input-group">
+            <span>Minutos por jugador</span>
+            <input id="premiumMinutesInput" type="number" min="0" placeholder="Ej. 18">
+          </label>
+          <label class="input-group">
+            <span>Robux por hora</span>
+            <input id="premiumRateInput" type="number" min="0" step="0.01" value="10">
+          </label>
+          <div class="result-box">
+            <p class="result-label">Estimación básica</p>
+            <strong id="premiumPayoutResult">0 Robux</strong>
+          </div>
+          <button class="button button-copy" data-copy-target="premiumPayoutResult">📋 Copiar resultado</button>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>🎯 Objetivo</h3>
+            <span class="pill">Ventas</span>
+          </div>
+          <p class="card-description">
+            Averigua cuántas ventas necesitas para alcanzar una meta concreta en Robux.
+          </p>
+          <label class="input-group">
+            <span>Objetivo en Robux</span>
+            <input id="goalRobuxInput" type="number" min="0" placeholder="Ej. 10000">
+          </label>
+          <label class="input-group">
+            <span>Precio del Game Pass</span>
+            <input id="goalPriceInput" type="number" min="0" placeholder="Ej. 75">
+          </label>
+          <label class="input-group">
+            <span>Comisión Roblox (%)</span>
+            <input id="goalCommissionInput" type="number" min="0" max="100" step="0.01" value="30">
+          </label>
+          <div class="result-box">
+            <p class="result-label">Ventas necesarias</p>
+            <strong id="goalSalesResult">0 ventas</strong>
+          </div>
+          <button class="button button-copy" data-copy-target="goalSalesResult">📋 Copiar resultado</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="generadores-ia" class="section">
+      <div class="section-heading">
+        <p class="section-kicker">Inteligentes</p>
+        <h2>Generadores inteligentes</h2>
+      </div>
+
+      <div class="card-grid two-columns">
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>🧠 Nombres de juegos</h3>
+            <span class="pill">10 ideas</span>
+          </div>
+          <p class="card-description">
+            Escribe una temática y genera diez nombres variados con estilos publicables para Roblox.
+          </p>
+          <label class="input-group">
+            <span>Temática</span>
+            <input id="aiThemeInput" type="text" placeholder="Ej. obby, terror, anime, coches">
+          </label>
+          <div id="aiNameStatus" class="status-message" aria-live="polite"></div>
+          <div class="result-box result-box-large">
+            <p class="result-label">Nombres generados</p>
+            <ol id="aiNamesResult" class="result-list">
+              <li>Neon Drift Legends</li>
+              <li>Block Rush X</li>
+            </ol>
+          </div>
+          <div class="button-row">
+            <button id="generateAiNamesButton" class="button button-primary" type="button">✨ Generar</button>
+            <button id="generateNameButton" class="button button-secondary" type="button">🎲 Otro estilo</button>
+            <button class="button button-copy" data-copy-target="aiNamesResult">📋 Copiar</button>
+          </div>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>📝 Descripciones útiles</h3>
+            <span class="pill">Completa</span>
+          </div>
+          <p class="card-description">
+            Genera descripción corta, presentación y características usando el nombre y la temática.
+          </p>
+          <label class="input-group">
+            <span>Nombre del juego</span>
+            <input id="aiGameNameInput" type="text" placeholder="Ej. Battle Arena X">
+          </label>
+          <label class="input-group">
+            <span>Temática</span>
+            <input id="aiDescriptionThemeInput" type="text" placeholder="Ej. PvP futurista, supervivencia, roleplay">
+          </label>
+          <div id="aiDescriptionStatus" class="status-message" aria-live="polite"></div>
+          <div class="result-box result-box-xl">
+            <p class="result-label">Resultado IA</p>
+            <div id="aiDescriptionResult" class="rich-result">
+              <p><strong>Descripción corta:</strong> Arena futurista con combates rápidos y progresión competitiva.</p>
+              <p><strong>Descripción larga:</strong> Entra en una experiencia dinámica donde mejoras tu estilo de lucha y desbloqueas nuevas recompensas en cada partida.</p>
+              <p><strong>Características:</strong></p>
+              <ul>
+                <li>Peleas intensas</li>
+                <li>Progresión constante</li>
+                <li>Recompensas especiales</li>
+              </ul>
+              <p><strong>Emojis:</strong> ⚔️ 🚀 🏆</p>
+            </div>
+          </div>
+          <div class="button-row">
+            <button id="generateAiDescriptionButton" class="button button-primary" type="button">✨ Generar</button>
+            <button id="generateDescriptionButton" class="button button-secondary" type="button">🎲 Otro estilo</button>
+            <button class="button button-copy" data-copy-target="aiDescriptionResult">📋 Copiar</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="ideas-ia" class="section">
+      <div class="section-heading">
+        <p class="section-kicker">Ideas</p>
+        <h2>Ideas de Juegos</h2>
+      </div>
+
+      <div class="card-grid two-columns">
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>🚀 Concepto completo</h3>
+            <span class="pill">Offline</span>
+          </div>
+          <p class="card-description">
+            Define el tipo de experiencia y recibe una propuesta lista para evaluar, prototipar o publicar.
+          </p>
+          <label class="input-group">
+            <span>Temática</span>
+            <input id="ideaThemeInput" type="text" placeholder="Ej. terror cooperativo, magnates, supervivencia sci-fi">
+          </label>
+          <label class="input-group">
+            <span>Dificultad</span>
+            <select id="ideaDifficultyInput">
+              <option value="facil">Fácil</option>
+              <option value="media" selected>Media</option>
+              <option value="alta">Alta</option>
+            </select>
+          </label>
+          <label class="input-group">
+            <span>Multijugador</span>
+            <select id="ideaMultiplayerInput">
+              <option value="si" selected>Sí</option>
+              <option value="no">No</option>
+            </select>
+          </label>
+          <div id="ideaAiStatus" class="status-message" aria-live="polite"></div>
+          <div class="result-box result-box-xl">
+            <p class="result-label">Idea generada</p>
+            <div id="ideaAiResult" class="rich-result">
+              <p><strong>Nombre:</strong> Echo Bunker Protocol</p>
+              <p><strong>Mecánica principal:</strong> Explorar, reparar sistemas y sobrevivir a oleadas con decisiones cooperativas.</p>
+              <p><strong>Monetización:</strong> Cosméticos, mejoras de calidad de vida y pases de temporada ligeros.</p>
+              <p><strong>Gamepasses sugeridos:</strong></p>
+              <ul>
+                <li>Slots extra de inventario</li>
+                <li>Efectos visuales exclusivos</li>
+                <li>Acceso a recompensas diarias premium</li>
+              </ul>
+              <p><strong>Dificultad de desarrollo:</strong> Media</p>
+            </div>
+          </div>
+          <div class="button-row">
+            <button id="generateIdeaAiButton" class="button button-primary" type="button">✨ Generar</button>
+            <button class="button button-copy" data-copy-target="ideaAiResult">📋 Copiar</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="centro-creacion" class="section">
+      <div class="section-heading">
+        <p class="section-kicker">Creación</p>
+        <h2>Centro de Creación Roblox</h2>
+      </div>
+
+      <div class="card-grid">
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>🧮 Estimador de Juego</h3>
+            <span class="pill">Planificación</span>
+          </div>
+          <p class="card-description">
+            Introduce la base de tu proyecto y recibe una estimación rápida para planificar el alcance.
+          </p>
+          <label class="input-group">
+            <span>Género</span>
+            <input id="gameEstimatorGenreInput" type="text" placeholder="Ej. obby, simulador, terror cooperativo">
+          </label>
+          <label class="input-group">
+            <span>Número de jugadores esperado</span>
+            <input id="gameEstimatorPlayersInput" type="number" min="1" placeholder="Ej. 12">
+          </label>
+          <label class="input-group">
+            <span>Monetización</span>
+            <input id="gameEstimatorMonetizationInput" type="text" placeholder="Ej. gamepasses VIP, cosméticos, boosts">
+          </label>
+          <div id="gameEstimatorStatus" class="status-message" aria-live="polite"></div>
+          <div class="result-box result-box-large">
+            <p class="result-label">Estimación</p>
+            <div id="gameEstimatorResult" class="rich-result"></div>
+          </div>
+          <div class="button-row">
+            <button id="generateGameEstimatorButton" class="button button-primary" type="button">✨ Generar</button>
+            <button class="button button-copy" data-copy-target="gameEstimatorResult">📋 Copiar</button>
+          </div>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>💰 Ideas de Monetización</h3>
+            <span class="pill">Ingresos</span>
+          </div>
+          <p class="card-description">
+            Genera una base de monetización adaptada al tipo de juego sin depender de servicios externos.
+          </p>
+          <label class="input-group">
+            <span>Tipo de juego</span>
+            <input id="monetizationTypeInput" type="text" placeholder="Ej. roleplay, simulador, PvP, supervivencia">
+          </label>
+          <div id="monetizationIdeasStatus" class="status-message" aria-live="polite"></div>
+          <div class="result-box result-box-xl">
+            <p class="result-label">Monetización sugerida</p>
+            <div id="monetizationIdeasResult" class="rich-result"></div>
+          </div>
+          <div class="button-row">
+            <button id="generateMonetizationIdeasButton" class="button button-primary" type="button">✨ Generar</button>
+            <button class="button button-copy" data-copy-target="monetizationIdeasResult">📋 Copiar</button>
+          </div>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>✅ Checklist de Publicación</h3>
+            <span class="pill">Lanzamiento</span>
+          </div>
+          <p class="card-description">
+            Prepara una lista lista para revisar antes de publicar tu juego en Roblox.
+          </p>
+          <div id="publicationChecklistStatus" class="status-message" aria-live="polite"></div>
+          <div class="result-box result-box-xl">
+            <p class="result-label">Checklist</p>
+            <ol id="publicationChecklistResult" class="result-list">
+              <li>Icono listo y coherente con el juego.</li>
+              <li>Thumbnail principal preparado.</li>
+            </ol>
+          </div>
+          <div class="button-row">
+            <button id="generatePublicationChecklistButton" class="button button-primary" type="button">✨ Generar</button>
+            <button class="button button-copy" data-copy-target="publicationChecklistResult">📋 Copiar checklist</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="prompt-codex" class="section">
+      <div class="section-heading">
+        <p class="section-kicker">Codex</p>
+        <h2>Prompt para Codex</h2>
+      </div>
+
+      <div class="card-grid two-columns">
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>🛠️ Plan de desarrollo</h3>
+            <span class="pill">Offline</span>
+          </div>
+          <p class="card-description">
+            Describe tu juego y recibe un prompt utilizable en Codex con plan técnico, estructura y fases.
+          </p>
+          <label class="input-group">
+            <span>Describe tu juego</span>
+            <textarea
+              id="codexGameInput"
+              rows="7"
+              placeholder="Ej. Juego de supervivencia cooperativa en una isla inundada con crafting, base compartida, eventos dinámicos y progresión por biomas."
+            ></textarea>
+          </label>
+          <div id="codexPromptStatus" class="status-message" aria-live="polite"></div>
+          <div class="result-box result-box-xl">
+            <p class="result-label">Salida para Codex</p>
+            <div id="codexPromptResult" class="rich-result">
+              <p><strong>Prompt para Codex:</strong></p>
+              <p>Construye un prototipo de supervivencia cooperativa en Roblox con bucle principal de exploración, recolección, crafting y expansión de base para sesiones repetibles.</p>
+              <p><strong>Lista de tareas:</strong></p>
+              <ol>
+                <li>Definir loop de juego y sistemas base.</li>
+                <li>Montar estructura de carpetas y módulos compartidos.</li>
+                <li>Implementar recolección, inventario y crafting.</li>
+              </ol>
+              <p><strong>Estructura del proyecto:</strong></p>
+              <ul>
+                <li>ReplicatedStorage para módulos y datos compartidos</li>
+                <li>ServerScriptService para lógica de servidor</li>
+                <li>StarterPlayer y StarterGui para cliente e interfaz</li>
+              </ul>
+              <p><strong>Orden recomendado de desarrollo:</strong></p>
+              <ol>
+                <li>Sistemas base</li>
+                <li>Gameplay principal</li>
+                <li>UI y monetización</li>
+              </ol>
+            </div>
+          </div>
+          <div class="button-row">
+            <button id="generateCodexPromptButton" class="button button-primary" type="button">✨ Generar</button>
+            <button class="button button-copy" data-copy-target="codexPromptResult">📋 Copiar</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="generadores" class="section">
+      <div class="section-heading">
+        <p class="section-kicker">Rápidos</p>
+        <h2>Generadores instantáneos</h2>
+      </div>
+
+      <div class="card-grid two-columns">
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>⚡ Nombre rápido</h3>
+            <span class="pill">Local</span>
+          </div>
+          <p class="card-description">
+            Mezcla temática, energía y formato para sacar títulos rápidos directamente en el navegador.
+          </p>
+          <label class="input-group">
+            <span>Temática opcional</span>
+            <input id="themeInput" type="text" placeholder="Ej. ninjas, coches, terror">
+          </label>
+          <div class="result-box">
+            <p class="result-label">Nombre generado</p>
+            <strong id="gameNameResult">Sky Rush Legends</strong>
+          </div>
+          <button class="button button-copy" data-copy-target="gameNameResult">📋 Copiar</button>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>✍️ Descripción rápida</h3>
+            <span class="pill">Local</span>
+          </div>
+          <p class="card-description">
+            Texto promocional corto para cuando quieras un resultado inmediato sin tocar más ajustes.
+          </p>
+          <label class="input-group">
+            <span>Nombre o idea del juego</span>
+            <input id="descriptionInput" type="text" placeholder="Ej. Battle Arena X">
+          </label>
+          <div class="result-box result-box-large">
+            <p class="result-label">Descripción generada</p>
+            <strong id="descriptionResult">
+              Entra, mejora tu personaje y compite en desafíos llenos de acción con recompensas épicas.
+            </strong>
+          </div>
+          <button class="button button-copy" data-copy-target="descriptionResult">📋 Copiar</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="feedback-bugs" class="section">
+      <div class="section-heading">
+        <p class="section-kicker">Feedback</p>
+        <h2>Feedback y Bugs</h2>
+      </div>
+
+      <div class="card-grid two-columns">
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>🐞 Reporte rápido</h3>
+            <span class="pill">Offline</span>
+          </div>
+          <p class="card-description">
+            Prepara un reporte ordenado para bugs, mejoras o ideas sin depender de backend.
+          </p>
+          <label class="input-group">
+            <span>Tipo</span>
+            <select id="feedbackTypeInput">
+              <option value="Bug" selected>Bug</option>
+              <option value="Mejora">Mejora</option>
+              <option value="Idea">Idea</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </label>
+          <label class="input-group">
+            <span>Título</span>
+            <input id="feedbackTitleInput" type="text" placeholder="Ej. El botón de instalar no aparece en Firefox">
+          </label>
+          <label class="input-group">
+            <span>Descripción</span>
+            <textarea id="feedbackDescriptionInput" rows="6" placeholder="Describe el problema o la mejora con el mayor contexto posible."></textarea>
+          </label>
+          <label class="input-group">
+            <span>Prioridad</span>
+            <select id="feedbackPriorityInput">
+              <option value="Baja">Baja</option>
+              <option value="Media" selected>Media</option>
+              <option value="Alta">Alta</option>
+            </select>
+          </label>
+          <label class="input-group">
+            <span>Contacto opcional</span>
+            <input id="feedbackContactInput" type="text" placeholder="Ej. Discord, email o usuario">
+          </label>
+          <div id="feedbackReportStatus" class="status-message" aria-live="polite"></div>
+          <div class="button-row">
+            <button id="generateFeedbackReportButton" class="button button-primary" type="button">✨ Generar reporte</button>
+          </div>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>📄 Reporte generado</h3>
+            <span class="pill">GitHub</span>
+          </div>
+          <p class="card-description">
+            Si no tienes GitHub, copia el reporte y mándaselo al creador.
+          </p>
+          <div class="result-box result-box-xl">
+            <p class="result-label">Reporte</p>
+            <div id="feedbackReportResult" class="rich-result"></div>
+          </div>
+          <div class="button-row">
+            <button class="button button-copy" data-copy-target="feedbackReportResult">📋 Copiar reporte</button>
+            <button id="openGithubIssueButton" class="button button-secondary" type="button">🐙 Abrir issue en GitHub</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="configuracion" class="section">
+      <div class="info-panel">
+        <h2>Funciona offline e instalable</h2>
+        <p>
+          Roblox Tools funciona completamente en el navegador. No usa backend ni depende
+          de APIs externas para generar nombres, ideas, descripciones o prompts.
+        </p>
+        <p>Instálala en móvil o escritorio desde el botón superior cuando el navegador lo permita.</p>
+        <p>Las herramientas locales siguen funcionando sin conexión gracias al caché offline de la PWA.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Roblox Tools v1.0</p>
+    <p>Creado por David</p>
+    <p>Funciona 100% offline</p>
+    <p>No afiliado oficialmente con Roblox</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
