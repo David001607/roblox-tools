@@ -54,3 +54,13 @@ Si no tienes GitHub, copia el reporte y enviaselo al creador.
 - La aplicacion funciona sin backend.
 - No usa APIs externas para sus herramientas principales.
 - No esta afiliada oficialmente con Roblox.
+
+## Historial de versiones
+
+- `v1.2.0`: herramientas para creadores, DevEx, generador de actualizaciones, recompensas diarias y planificador de monetizacion.
+- `v1.1.0`: feedback, checklist, mas generadores y mejoras offline.
+- `v1.0.0`: primera version publica.
+
+## Ultima actualizacion
+
+- `2026-06-09`

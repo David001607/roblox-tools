@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Roblox Tools v1.0 | Calculadoras y generadores offline para creadores</title>
+  <title>Roblox Tools v1.2 | Calculadoras y generadores offline para creadores</title>
   <meta name="application-name" content="Roblox Tools">
   <meta name="theme-color" content="#07111f">
   <meta name="mobile-web-app-capable" content="yes">
@@ -12,10 +12,10 @@
   <meta name="apple-mobile-web-app-title" content="Roblox Tools">
   <meta
     name="description"
-    content="Roblox Tools v1.0: calculadoras de Robux, centro de creación, prompts y generadores offline para creadores de Roblox."
+    content="Roblox Tools v1.2: calculadoras de Robux, herramientas para creadores, prompts y generadores offline para Roblox."
   >
-  <meta property="og:title" content="Roblox Tools v1.0">
-  <meta property="og:description" content="Calculadoras, generadores y herramientas offline para planificar y publicar juegos de Roblox.">
+  <meta property="og:title" content="Roblox Tools v1.2">
+  <meta property="og:description" content="Calculadoras, generadores y herramientas offline para planificar, monetizar y publicar juegos de Roblox.">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/favicon.svg" sizes="any" type="image/svg+xml">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -36,8 +36,8 @@
         </span>
       </span>
       <span class="brand-meta">
-        <span class="brand-text">Roblox Tools</span>
-        <span class="brand-version">v1.0</span>
+        <span class="brand-text">Roblox Tools <span id="appVersionNavbar">v1.2.0</span></span>
+        <span class="brand-version" id="appVersionBadge">v1.2.0</span>
       </span>
     </a>
     <nav class="nav">
@@ -45,6 +45,7 @@
       <a href="#generadores-ia">Inteligentes</a>
       <a href="#ideas-ia">Ideas</a>
       <a href="#centro-creacion">Creación</a>
+      <a href="#creadores">Creadores</a>
       <a href="#prompt-codex">Prompt Codex</a>
       <a href="#generadores">Rápidos</a>
       <a href="#feedback-bugs">Feedback</a>
@@ -554,6 +555,123 @@
       </div>
     </section>
 
+    <section id="creadores" class="section">
+      <div class="section-heading">
+        <p class="section-kicker">Creadores</p>
+        <h2>Herramientas para publicar y monetizar</h2>
+      </div>
+
+      <div class="card-grid">
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>💱 Calculadora DevEx</h3>
+            <span class="pill">Aproximado</span>
+          </div>
+          <p class="card-description">
+            Introduce Robux y obtén una estimación rápida en USD y EUR para planificar retiros.
+          </p>
+          <label class="input-group">
+            <span>Robux</span>
+            <input id="creatorDevExInput" type="number" min="0" placeholder="Ej. 100000">
+          </label>
+          <div id="creatorDevExStatus" class="status-message" aria-live="polite"></div>
+          <div class="result-box result-box-large">
+            <p class="result-label">Estimación DevEx</p>
+            <div id="creatorDevExResult" class="rich-result"></div>
+          </div>
+          <div class="button-row">
+            <button id="generateCreatorDevExButton" class="button button-primary" type="button">✨ Calcular</button>
+            <button class="button button-copy" data-copy-target="creatorDevExResult">📋 Copiar</button>
+          </div>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>📝 Generador de actualizaciones</h3>
+            <span class="pill">Patch notes</span>
+          </div>
+          <p class="card-description">
+            Escribe el nombre del juego y genera un paquete completo de actualización para Discord y Roblox.
+          </p>
+          <label class="input-group">
+            <span>Nombre del juego</span>
+            <input id="updateGeneratorGameInput" type="text" placeholder="Ej. Battle Arena X">
+          </label>
+          <div id="updateGeneratorStatus" class="status-message" aria-live="polite"></div>
+          <div class="result-box result-box-xl">
+            <p class="result-label">Actualización generada</p>
+            <div id="updateGeneratorResult" class="rich-result"></div>
+          </div>
+          <div class="button-row">
+            <button id="generateUpdateGeneratorButton" class="button button-primary" type="button">✨ Generar</button>
+            <button class="button button-copy" data-copy-target="updateGeneratorResult">📋 Copiar</button>
+          </div>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>🎁 Recompensas diarias</h3>
+            <span class="pill">7 días</span>
+          </div>
+          <p class="card-description">
+            Crea una progresión de 7 días equilibrada para incentivar la retención sin romper la economía.
+          </p>
+          <div id="dailyRewardsStatus" class="status-message" aria-live="polite"></div>
+          <div class="result-box result-box-xl">
+            <p class="result-label">Tabla de recompensas</p>
+            <div id="dailyRewardsResult" class="rich-result"></div>
+          </div>
+          <div class="button-row">
+            <button id="generateDailyRewardsButton" class="button button-primary" type="button">✨ Generar</button>
+            <button class="button button-copy" data-copy-target="dailyRewardsResult">📋 Copiar</button>
+          </div>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>📊 Planificador de monetización</h3>
+            <span class="pill">Estrategia</span>
+          </div>
+          <p class="card-description">
+            Introduce el tipo de juego y genera una propuesta completa de monetización equilibrada.
+          </p>
+          <label class="input-group">
+            <span>Tipo de juego</span>
+            <input id="creatorMonetizationTypeInput" type="text" placeholder="Ej. roleplay, simulador, supervivencia">
+          </label>
+          <div id="creatorMonetizationStatus" class="status-message" aria-live="polite"></div>
+          <div class="result-box result-box-xl">
+            <p class="result-label">Plan de monetización</p>
+            <div id="creatorMonetizationResult" class="rich-result"></div>
+          </div>
+          <div class="button-row">
+            <button id="generateCreatorMonetizationButton" class="button button-primary" type="button">✨ Generar</button>
+            <button class="button button-copy" data-copy-target="creatorMonetizationResult">📋 Copiar</button>
+          </div>
+        </article>
+
+        <article class="tool-card">
+          <div class="card-header">
+            <h3>🧭 Centro de feedback</h3>
+            <span class="pill">Accesos</span>
+          </div>
+          <p class="card-description">
+            Usa accesos rápidos para reportar bugs, sugerir nuevas herramientas o revisar el roadmap local.
+          </p>
+          <div id="creatorFeedbackStatus" class="status-message" aria-live="polite"></div>
+          <div class="result-box result-box-large">
+            <p class="result-label">Roadmap</p>
+            <div id="creatorRoadmapResult" class="rich-result"></div>
+          </div>
+          <div class="button-row">
+            <button id="creatorReportBugButton" class="button button-secondary" type="button">🐞 Reportar bug</button>
+            <button id="creatorSuggestToolButton" class="button button-secondary" type="button">🛠️ Sugerir herramienta</button>
+            <button id="creatorViewRoadmapButton" class="button button-primary" type="button">🗺️ Ver roadmap</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section id="generadores" class="section">
       <div class="section-heading">
         <p class="section-kicker">Rápidos</p>
@@ -773,6 +891,15 @@
       </div>
     </section>
 
+    <section id="changelog" class="section">
+      <div class="info-panel">
+        <h2>Changelog</h2>
+        <p><strong id="appVersionChangelog">v1.2.0</strong>: herramientas para creadores, DevEx, actualizaciones y monetización.</p>
+        <p><strong>v1.1.0</strong>: feedback, checklist, más generadores y mejoras offline.</p>
+        <p><strong>v1.0.0</strong>: primera versión pública.</p>
+      </div>
+    </section>
+
     <section id="configuracion" class="section">
       <div class="info-panel">
         <h2>Funciona offline e instalable</h2>
@@ -787,7 +914,7 @@
   </main>
 
   <footer class="footer">
-    <p>Roblox Tools v1.0</p>
+    <p id="appVersionFooter">Versión 1.2.0</p>
     <p>Creado por David</p>
     <p>Funciona 100% offline</p>
     <p>No afiliado oficialmente con Roblox</p>

@@ -1,7 +1,9 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const APP_VERSION = "1.2.0";
   const ROBUX_PER_EURO = 80;
   const ROBLOX_FEE_RATE = 0.3;
   const DEVEX_USD_PER_ROBUX = 0.0035;
+  const USD_TO_EUR_RATE = 0.92;
   const GENERATOR_DELAY_MS = 320;
   const RESULT_FLASH_MS = 480;
   const TOAST_DURATION_MS = 1800;
@@ -68,6 +70,9 @@ document.addEventListener("DOMContentLoaded", () => {
     monetizationTypeInput: getElement("monetizationTypeInput", false),
     gamePassGeneratorTypeInput: getElement("gamePassGeneratorTypeInput", false),
     thumbnailThemeInput: getElement("thumbnailThemeInput", false),
+    creatorDevExInput: getElement("creatorDevExInput", false),
+    updateGeneratorGameInput: getElement("updateGeneratorGameInput", false),
+    creatorMonetizationTypeInput: getElement("creatorMonetizationTypeInput", false),
     feedbackTypeInput: getElement("feedbackTypeInput", false),
     feedbackTitleInput: getElement("feedbackTitleInput", false),
     feedbackDescriptionInput: getElement("feedbackDescriptionInput", false),
@@ -95,6 +100,11 @@ document.addEventListener("DOMContentLoaded", () => {
     thumbnailTitlesResult: getElement("thumbnailTitlesResult", false),
     launchChecklistInteractive: getElement("launchChecklistInteractive", false),
     localHistoryResult: getElement("localHistoryResult", false),
+    creatorDevExResult: getElement("creatorDevExResult", false),
+    updateGeneratorResult: getElement("updateGeneratorResult", false),
+    dailyRewardsResult: getElement("dailyRewardsResult", false),
+    creatorMonetizationResult: getElement("creatorMonetizationResult", false),
+    creatorRoadmapResult: getElement("creatorRoadmapResult", false),
     feedbackReportResult: getElement("feedbackReportResult", false),
     codexPromptResult: getElement("codexPromptResult"),
     aiNameStatus: getElement("aiNameStatus"),
@@ -107,6 +117,11 @@ document.addEventListener("DOMContentLoaded", () => {
     thumbnailTitlesStatus: getElement("thumbnailTitlesStatus", false),
     launchChecklistStatus: getElement("launchChecklistStatus", false),
     historyStatus: getElement("historyStatus", false),
+    creatorDevExStatus: getElement("creatorDevExStatus", false),
+    updateGeneratorStatus: getElement("updateGeneratorStatus", false),
+    dailyRewardsStatus: getElement("dailyRewardsStatus", false),
+    creatorMonetizationStatus: getElement("creatorMonetizationStatus", false),
+    creatorFeedbackStatus: getElement("creatorFeedbackStatus", false),
     feedbackReportStatus: getElement("feedbackReportStatus", false),
     codexPromptStatus: getElement("codexPromptStatus"),
     toast: getElement("toast", false),
@@ -120,12 +135,23 @@ document.addEventListener("DOMContentLoaded", () => {
     generatePublicationChecklistButton: getElement("generatePublicationChecklistButton", false),
     generateGamePassIdeasButton: getElement("generateGamePassIdeasButton", false),
     generateThumbnailTitlesButton: getElement("generateThumbnailTitlesButton", false),
+    generateCreatorDevExButton: getElement("generateCreatorDevExButton", false),
+    generateUpdateGeneratorButton: getElement("generateUpdateGeneratorButton", false),
+    generateDailyRewardsButton: getElement("generateDailyRewardsButton", false),
+    generateCreatorMonetizationButton: getElement("generateCreatorMonetizationButton", false),
     generateFeedbackReportButton: getElement("generateFeedbackReportButton", false),
     clearLocalHistoryButton: getElement("clearLocalHistoryButton", false),
     openGithubIssueButton: getElement("openGithubIssueButton", false),
+    creatorReportBugButton: getElement("creatorReportBugButton", false),
+    creatorSuggestToolButton: getElement("creatorSuggestToolButton", false),
+    creatorViewRoadmapButton: getElement("creatorViewRoadmapButton", false),
     generateCodexPromptButton: getElement("generateCodexPromptButton"),
     generateNameButton: getElement("generateNameButton"),
-    generateDescriptionButton: getElement("generateDescriptionButton")
+    generateDescriptionButton: getElement("generateDescriptionButton"),
+    appVersionNavbar: getElement("appVersionNavbar", false),
+    appVersionBadge: getElement("appVersionBadge", false),
+    appVersionFooter: getElement("appVersionFooter", false),
+    appVersionChangelog: getElement("appVersionChangelog", false)
   };
 
   let toastTimeoutId = 0;
@@ -231,6 +257,16 @@ document.addEventListener("DOMContentLoaded", () => {
     "ASI SE GANA"
   ];
 
+  const dailyRewardTemplates = [
+    { reward: "Monedas", amount: 100 },
+    { reward: "Monedas", amount: 180 },
+    { reward: "Gema", amount: 3 },
+    { reward: "Monedas", amount: 320 },
+    { reward: "Boost x2", amount: 1 },
+    { reward: "Gema", amount: 6 },
+    { reward: "Caja premium", amount: 1 }
+  ];
+
   function formatEuro(value) {
     return `${value.toFixed(2).replace(".", ",")} €`;
   }
@@ -309,6 +345,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function normalizeTheme(value, fallback = "aventura") {
     return value && value.trim() ? value.trim() : fallback;
+  }
+
+  function applyAppVersion() {
+    if (elements.appVersionNavbar) {
+      elements.appVersionNavbar.textContent = `v${APP_VERSION}`;
+    }
+
+    if (elements.appVersionBadge) {
+      elements.appVersionBadge.textContent = `v${APP_VERSION}`;
+    }
+
+    if (elements.appVersionFooter) {
+      elements.appVersionFooter.textContent = `Versión ${APP_VERSION}`;
+    }
+
+    if (elements.appVersionChangelog) {
+      elements.appVersionChangelog.textContent = `v${APP_VERSION}`;
+    }
   }
 
   function canUseLocalStorage() {
@@ -772,6 +826,92 @@ document.addEventListener("DOMContentLoaded", () => {
     return thumbnailTitlePatterns.slice(0, 10).map((pattern) => pattern.replace("{theme}", normalizedTheme));
   }
 
+  function generateCreatorDevExData(robuxValue) {
+    const robux = Math.max(Number(robuxValue) || 0, 0);
+    const usd = robux * DEVEX_USD_PER_ROBUX;
+    const eur = usd * USD_TO_EUR_RATE;
+
+    return {
+      robux,
+      usd,
+      eur,
+      note: "Estimacion aproximada basada en una tasa orientativa de DevEx y cambio USD/EUR."
+    };
+  }
+
+  function generateUpdateData(gameName) {
+    const normalizedGameName = normalizeTheme(gameName, "Tu juego de Roblox");
+    const updateTitles = [
+      `${normalizedGameName} - Update de progreso y recompensas`,
+      `${normalizedGameName} - Nuevo parche de calidad de vida`,
+      `${normalizedGameName} - Mejoras, balance y contenido nuevo`
+    ];
+    const changes = pickUnique([
+      "Nuevas recompensas diarias mas claras y equilibradas.",
+      "Ajustes de balance en progresion y economia.",
+      "Mejoras visuales en menus y feedback del jugador.",
+      "Correccion de bugs reportados por la comunidad.",
+      "Optimizacion general para movil y sesiones largas.",
+      "Nuevas recompensas o elementos cosmeticos desbloqueables."
+    ], 4);
+    const title = randomFrom(updateTitles);
+
+    return {
+      title,
+      changes,
+      discordText: `📢 ${title}\n\n${changes.map((item) => `• ${item}`).join("\n")}\n\nEntrad hoy y decidnos que os parece.`,
+      robloxText: `${title}\n\n- ${changes.join("\n- ")}\n\nGracias por jugar y seguir enviando feedback.`
+    };
+  }
+
+  function generateDailyRewardsData() {
+    return dailyRewardTemplates.map((item, index) => ({
+      day: index + 1,
+      reward: item.reward,
+      amount: item.amount
+    }));
+  }
+
+  function generateCreatorMonetizationPlan(gameType) {
+    const normalizedType = normalizeTheme(gameType, "aventura");
+
+    return {
+      gamepasses: pickUnique([
+        `VIP ${capitalizeWords(normalizedType)}`,
+        "Inventario ampliado",
+        "Teletransporte rapido",
+        "Boost de monedas suave",
+        "Mascota cosmetica premium"
+      ], 3),
+      developerProducts: pickUnique([
+        "Pack de moneda blanda",
+        "Revivir en partida",
+        "Booster de 15 minutos",
+        "Cofre instantaneo",
+        "Ticket de evento especial"
+      ], 3),
+      premiumRewards: pickUnique([
+        "Bonus diario para usuarios Premium",
+        "Etiqueta visual exclusiva",
+        "Skin o efecto mensual",
+        "Cola prioritaria ligera"
+      ], 2),
+      tips: [
+        `Para ${normalizedType}, combina monetizacion cosmetica con una capa ligera de conveniencia.`,
+        "Evita vender poder bruto al principio; prueba primero conversion y retencion.",
+        "Lanza pocos productos y amplialos en funcion de los que mejor rindan."
+      ]
+    };
+  }
+
+  function generateCreatorRoadmap() {
+    return [
+      "v1.2: herramientas para creadores, monetizacion y planning.",
+      "Proxima mejora: mas plantillas de publicacion y analisis rapido de ideas.",
+      "Futuro: exportaciones mas comodas y mejores flujos de feedback."
+    ];
+  }
+
   function buildLaunchChecklistText() {
     if (!elements.launchChecklistInteractive) {
       return "";
@@ -1047,6 +1187,82 @@ document.addEventListener("DOMContentLoaded", () => {
     saveHistoryEntry("Titulos de Thumbnail", extractTextForCopy(elements.thumbnailTitlesResult));
   }
 
+  function renderCreatorDevEx(data) {
+    if (!elements.creatorDevExResult) {
+      return;
+    }
+
+    elements.creatorDevExResult.innerHTML = `
+      <p><strong>USD estimados:</strong> ${escapeHtml(formatUsd(data.usd))}</p>
+      <p><strong>EUR estimados:</strong> ${escapeHtml(formatEuro(data.eur))}</p>
+      <p><strong>Aviso:</strong> ${escapeHtml(data.note)}</p>
+    `;
+    refreshResult(elements.creatorDevExResult, "✨ La estimacion DevEx aparecera aqui.");
+    saveHistoryEntry("Calculadora DevEx", extractTextForCopy(elements.creatorDevExResult));
+  }
+
+  function renderUpdateData(data) {
+    if (!elements.updateGeneratorResult) {
+      return;
+    }
+
+    elements.updateGeneratorResult.innerHTML = `
+      <p><strong>Titulo de actualizacion:</strong> ${escapeHtml(data.title)}</p>
+      <p><strong>Lista de cambios:</strong></p>
+      <ul>${data.changes.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+      <p><strong>Texto para Discord:</strong></p>
+      <p>${escapeHtml(data.discordText).replaceAll("\n", "<br>")}</p>
+      <p><strong>Texto para Roblox:</strong></p>
+      <p>${escapeHtml(data.robloxText).replaceAll("\n", "<br>")}</p>
+    `;
+    refreshResult(elements.updateGeneratorResult, "✨ La actualizacion aparecera aqui.");
+    saveHistoryEntry("Generador de Actualizaciones", extractTextForCopy(elements.updateGeneratorResult));
+  }
+
+  function renderDailyRewards(data) {
+    if (!elements.dailyRewardsResult) {
+      return;
+    }
+
+    elements.dailyRewardsResult.innerHTML = `
+      <ol>${data.map((item) => `<li><strong>Dia ${item.day}:</strong> ${escapeHtml(String(item.amount))} ${escapeHtml(item.reward)}</li>`).join("")}</ol>
+      <p><strong>Nota:</strong> La progresion sube de forma suave y reserva el premio mas fuerte para el dia 7.</p>
+    `;
+    refreshResult(elements.dailyRewardsResult, "✨ La tabla de recompensas aparecera aqui.");
+    saveHistoryEntry("Recompensas Diarias", extractTextForCopy(elements.dailyRewardsResult));
+  }
+
+  function renderCreatorMonetization(data) {
+    if (!elements.creatorMonetizationResult) {
+      return;
+    }
+
+    elements.creatorMonetizationResult.innerHTML = `
+      <p><strong>Game Passes:</strong></p>
+      <ul>${data.gamepasses.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+      <p><strong>Productos de desarrollador:</strong></p>
+      <ul>${data.developerProducts.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+      <p><strong>Recompensas premium:</strong></p>
+      <ul>${data.premiumRewards.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+      <p><strong>Consejos de monetizacion:</strong></p>
+      <ul>${data.tips.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+    `;
+    refreshResult(elements.creatorMonetizationResult, "✨ El plan de monetizacion aparecera aqui.");
+    saveHistoryEntry("Planificador de Monetizacion", extractTextForCopy(elements.creatorMonetizationResult));
+  }
+
+  function renderCreatorRoadmap(items) {
+    if (!elements.creatorRoadmapResult) {
+      return;
+    }
+
+    elements.creatorRoadmapResult.innerHTML = `
+      <ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+    `;
+    refreshResult(elements.creatorRoadmapResult, "✨ El roadmap local aparecera aqui.");
+    saveHistoryEntry("Centro de Feedback", extractTextForCopy(elements.creatorRoadmapResult));
+  }
+
   function generateGameName() {
     if (!elements.gameNameResult || !elements.themeInput) {
       return;
@@ -1238,6 +1454,52 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+  async function generateCreatorDevEx() {
+    const robux = elements.creatorDevExInput ? elements.creatorDevExInput.value : "";
+
+    await runGenerator(
+      elements.generateCreatorDevExButton,
+      elements.creatorDevExStatus,
+      "Estimacion DevEx generada correctamente.",
+      () => generateCreatorDevExData(robux),
+      renderCreatorDevEx
+    );
+  }
+
+  async function generateUpdateGenerator() {
+    const gameName = elements.updateGeneratorGameInput ? elements.updateGeneratorGameInput.value : "";
+
+    await runGenerator(
+      elements.generateUpdateGeneratorButton,
+      elements.updateGeneratorStatus,
+      "Actualizacion generada correctamente.",
+      () => generateUpdateData(gameName),
+      renderUpdateData
+    );
+  }
+
+  async function generateDailyRewardsResult() {
+    await runGenerator(
+      elements.generateDailyRewardsButton,
+      elements.dailyRewardsStatus,
+      "Recompensas diarias generadas correctamente.",
+      () => generateDailyRewardsData(),
+      renderDailyRewards
+    );
+  }
+
+  async function generateCreatorMonetizationResult() {
+    const gameType = elements.creatorMonetizationTypeInput ? elements.creatorMonetizationTypeInput.value : "";
+
+    await runGenerator(
+      elements.generateCreatorMonetizationButton,
+      elements.creatorMonetizationStatus,
+      "Plan de monetizacion generado correctamente.",
+      () => generateCreatorMonetizationPlan(gameType),
+      renderCreatorMonetization
+    );
+  }
+
   async function generateFeedbackReport() {
     await runGenerator(
       elements.generateFeedbackReportButton,
@@ -1246,6 +1508,37 @@ document.addEventListener("DOMContentLoaded", () => {
       () => generateFeedbackReportData(),
       renderFeedbackReport
     );
+  }
+
+  function scrollToSection(sectionId) {
+    const section = document.getElementById(sectionId);
+
+    if (section) {
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function openFeedbackAsBug() {
+    if (elements.feedbackTypeInput) {
+      elements.feedbackTypeInput.value = "Bug";
+    }
+
+    setStatus(elements.creatorFeedbackStatus, "Formulario de bug preparado abajo.", "success");
+    scrollToSection("feedback-bugs");
+  }
+
+  function openFeedbackAsSuggestion() {
+    if (elements.feedbackTypeInput) {
+      elements.feedbackTypeInput.value = "Idea";
+    }
+
+    setStatus(elements.creatorFeedbackStatus, "Formulario de sugerencia preparado abajo.", "success");
+    scrollToSection("feedback-bugs");
+  }
+
+  function viewCreatorRoadmap() {
+    renderCreatorRoadmap(generateCreatorRoadmap());
+    setStatus(elements.creatorFeedbackStatus, "Roadmap local cargado correctamente.", "success");
   }
 
   function clearLocalHistory() {
@@ -1369,9 +1662,16 @@ document.addEventListener("DOMContentLoaded", () => {
     addSafeListener(elements.generatePublicationChecklistButton, "click", generatePublicationChecklistResult, "#generatePublicationChecklistButton");
     addSafeListener(elements.generateGamePassIdeasButton, "click", generateGamePassIdeas, "#generateGamePassIdeasButton");
     addSafeListener(elements.generateThumbnailTitlesButton, "click", generateThumbnailTitlesResult, "#generateThumbnailTitlesButton");
+    addSafeListener(elements.generateCreatorDevExButton, "click", generateCreatorDevEx, "#generateCreatorDevExButton");
+    addSafeListener(elements.generateUpdateGeneratorButton, "click", generateUpdateGenerator, "#generateUpdateGeneratorButton");
+    addSafeListener(elements.generateDailyRewardsButton, "click", generateDailyRewardsResult, "#generateDailyRewardsButton");
+    addSafeListener(elements.generateCreatorMonetizationButton, "click", generateCreatorMonetizationResult, "#generateCreatorMonetizationButton");
     addSafeListener(elements.generateFeedbackReportButton, "click", generateFeedbackReport, "#generateFeedbackReportButton");
     addSafeListener(elements.clearLocalHistoryButton, "click", clearLocalHistory, "#clearLocalHistoryButton");
     addSafeListener(elements.openGithubIssueButton, "click", openGithubIssue, "#openGithubIssueButton");
+    addSafeListener(elements.creatorReportBugButton, "click", openFeedbackAsBug, "#creatorReportBugButton");
+    addSafeListener(elements.creatorSuggestToolButton, "click", openFeedbackAsSuggestion, "#creatorSuggestToolButton");
+    addSafeListener(elements.creatorViewRoadmapButton, "click", viewCreatorRoadmap, "#creatorViewRoadmapButton");
     addSafeListener(elements.generateCodexPromptButton, "click", generateCodexPrompt, "#generateCodexPromptButton");
     addSafeListener(elements.installAppButton, "click", async () => {
       if (!deferredInstallPrompt) {
@@ -1426,6 +1726,11 @@ document.addEventListener("DOMContentLoaded", () => {
       [elements.publicationChecklistResult, "✨ El checklist aparecera aqui cuando lo generes."],
       [elements.gamePassGeneratorResult, "✨ Las ideas de Game Pass apareceran aqui."],
       [elements.thumbnailTitlesResult, "✨ Los titulos para miniaturas apareceran aqui."],
+      [elements.creatorDevExResult, "✨ La estimacion DevEx aparecera aqui."],
+      [elements.updateGeneratorResult, "✨ La actualizacion aparecera aqui."],
+      [elements.dailyRewardsResult, "✨ La tabla de recompensas aparecera aqui."],
+      [elements.creatorMonetizationResult, "✨ El plan de monetizacion aparecera aqui."],
+      [elements.creatorRoadmapResult, "✨ El roadmap local aparecera aqui."],
       [elements.localHistoryResult, "✨ Tus ultimos 10 resultados generados apareceran aqui."],
       [elements.feedbackReportResult, "✨ El reporte aparecera aqui cuando lo generes."],
       [elements.codexPromptResult, "✨ El plan tecnico aparecera aqui cuando lo generes."]
@@ -1437,6 +1742,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function init() {
+    applyAppVersion();
     setInstallButtonState("loading");
     setInstallAvailability(true, INSTALL_STATUS_MESSAGES.loading);
     initializeResultStates();
@@ -1457,6 +1763,11 @@ document.addEventListener("DOMContentLoaded", () => {
     renderPublicationChecklist(generatePublicationChecklist());
     renderGamePassIdeas(generateGamePassIdeasData("simulador"));
     renderThumbnailTitles(generateThumbnailTitles("terror"));
+    renderCreatorDevEx(generateCreatorDevExData(100000));
+    renderUpdateData(generateUpdateData("Battle Arena X"));
+    renderDailyRewards(generateDailyRewardsData());
+    renderCreatorMonetization(generateCreatorMonetizationPlan("roleplay"));
+    renderCreatorRoadmap(generateCreatorRoadmap());
     renderFeedbackReport(generateFeedbackReportData());
     renderCodexPrompt(generateCodexData("juego de supervivencia cooperativa con crafting, base compartida y progresion por zonas"));
     loadLaunchChecklistState();
